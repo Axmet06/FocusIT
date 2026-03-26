@@ -14,6 +14,7 @@ const StudentDashboard = () => {
     const [loading, setLoading] = useState(true);
     const [activeTab, setActiveTab] = useState('lessons');
     const [submitting, setSubmitting] = useState(null);
+    const [viewingVideo, setViewingVideo] = useState(null); // lesson object
 
     const fetchDashboard = async () => {
         try {
@@ -29,15 +30,24 @@ const StudentDashboard = () => {
     useEffect(() => { fetchDashboard(); }, []);
 
     const handleSubmitTask = async (taskId) => {
+        if (!window.confirm('Вы подтверждаете сдачу задания?')) return;
         setSubmitting(taskId);
         try {
             await axios.post(`${API_URL}/student/task/${taskId}/submit/`);
             await fetchDashboard();
         } catch (err) {
             console.error('Task submit error:', err);
+            alert('Ошибка при отправке задания');
         } finally {
             setSubmitting(null);
         }
+    };
+
+    const getYoutubeId = (url) => {
+        if (!url) return null;
+        const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+        const match = url.match(regExp);
+        return (match && match[2].length === 11) ? match[2] : null;
     };
 
     if (loading) return <DashboardLayout><div style={{color:'var(--neon-cyan)', padding:'40px', fontFamily:'var(--font-display)', fontSize:'24px'}}>Инициализация...</div></DashboardLayout>;
@@ -94,11 +104,11 @@ const StudentDashboard = () => {
                 ))}
             </div>
 
-            {/* Tab: Уроки */}
-            {activeTab === 'lessons' && (
-                <>
-                    {lessons.length === 0 ? (
-                        <div className="dash-panel" style={{textAlign:'center', color:'var(--text-dim)'}}>Нет уроков</div>
+            {/* Tab Body */}
+            <div>
+                {activeTab === 'lessons' && (
+                    lessons.length === 0 ? (
+                        <div className="dash-panel" style={{textAlign:'center', color:'var(--text-dim)'}}>Нет доступных уроков</div>
                     ) : (
                         <div className="course-grid">
                             {lessons.map(lesson => (
@@ -112,7 +122,16 @@ const StudentDashboard = () => {
                                             {lesson.status === 'done' ? '✅' : lesson.status === 'current' ? '▶️' : '🔒'}
                                         </div>
                                     </div>
-                                    <div className="micro-progress-container">
+                                    {lesson.status !== 'locked' && lesson.url && (
+                                        <button 
+                                            className="btn-submit" 
+                                            style={{marginTop:'20px', width:'100%', padding:'10px', fontSize:'12px'}}
+                                            onClick={() => setViewingVideo(lesson)}
+                                        >
+                                            СМОТРЕТЬ УРОК
+                                        </button>
+                                    )}
+                                    <div className="micro-progress-container" style={{marginTop:'20px'}}>
                                         <div className="micro-progress-text" style={{color: lesson.status === 'done' ? 'var(--neon-violet)' : 'var(--neon-cyan)'}}>
                                             {lesson.status === 'done' ? 'ПРОЙДЕН' : lesson.status === 'current' ? 'ТЕКУЩИЙ' : 'ЗАБЛОКИРОВАН'}
                                         </div>
@@ -127,15 +146,12 @@ const StudentDashboard = () => {
                                 </div>
                             ))}
                         </div>
-                    )}
-                </>
-            )}
+                    )
+                )}
 
-            {/* Tab: Задания */}
-            {activeTab === 'tasks' && (
-                <>
-                    {tasks.length === 0 ? (
-                        <div className="dash-panel" style={{textAlign:'center', color:'var(--text-dim)'}}>Нет заданий</div>
+                {activeTab === 'tasks' && (
+                    tasks.length === 0 ? (
+                        <div className="dash-panel" style={{textAlign:'center', color:'var(--text-dim)'}}>Нет новых заданий</div>
                     ) : (
                         <div className="course-grid">
                             {tasks.map(task => (
@@ -167,14 +183,11 @@ const StudentDashboard = () => {
                                 </div>
                             ))}
                         </div>
-                    )}
-                </>
-            )}
+                    )
+                )}
 
-            {/* Tab: Достижения */}
-            {activeTab === 'achievements' && (
-                <>
-                    {achievements.length === 0 ? (
+                {activeTab === 'achievements' && (
+                    achievements.length === 0 ? (
                         <div className="dash-panel" style={{textAlign:'center', color:'var(--text-dim)'}}>Нет достижений</div>
                     ) : (
                         <div className="course-grid" style={{gridTemplateColumns:'repeat(auto-fill, minmax(160px, 1fr))'}}>
@@ -187,8 +200,42 @@ const StudentDashboard = () => {
                                 </div>
                             ))}
                         </div>
-                    )}
-                </>
+                    )
+                )}
+            </div>
+
+            {/* Video Modal */}
+            {viewingVideo && (
+                <div style={{
+                    position:'fixed', top:0, left:0, width:'100vw', height:'100vh', 
+                    background:'rgba(0,0,0,0.9)', backdropFilter:'blur(10px)',
+                    zIndex:2000, display:'flex', alignItems:'center', justifyContent:'center', padding:'20px'
+                }}>
+                    <div className="astra-card" style={{width:'100%', maxWidth:'1000px', padding:'0', overflow:'hidden'}}>
+                        <div style={{padding:'20px', display:'flex', justifyContent:'space-between', alignItems:'center', borderBottom:'1px solid var(--panel-border)'}}>
+                            <h3 style={{margin:0, color:'var(--neon-cyan)', fontFamily:'var(--font-display)'}}>{viewingVideo.title}</h3>
+                            <button onClick={() => setViewingVideo(null)} style={{background:'none', border:'none', color:'#fff', cursor:'pointer', fontSize:'24px'}}>✕</button>
+                        </div>
+                        <div style={{position:'relative', paddingBottom:'56.25%', height:0, overflow:'hidden', background:'#000'}}>
+                            {getYoutubeId(viewingVideo.url) ? (
+                                <iframe 
+                                    style={{position:'absolute', top:0, left:0, width:'100%', height:'100%'}}
+                                    src={`https://www.youtube.com/embed/${getYoutubeId(viewingVideo.url)}?autoplay=1`}
+                                    frameBorder="0" 
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                    allowFullScreen
+                                ></iframe>
+                            ) : (
+                                <div style={{position:'absolute', top:0, left:0, width:'100%', height:'100%', display:'flex', alignItems:'center', justifyContent:'center', color:'var(--text-dim)'}}>
+                                    ССЫЛКА НА ВИДЕО НЕКОРРЕКТНА: {viewingVideo.url}
+                                </div>
+                            )}
+                        </div>
+                        <div style={{padding:'20px', background:'var(--panel-bg)', color:'var(--body-color)', fontSize:'14px'}}>
+                            Плеер активен. По завершению просмотра закройте окно.
+                        </div>
+                    </div>
+                </div>
             )}
         </DashboardLayout>
     );

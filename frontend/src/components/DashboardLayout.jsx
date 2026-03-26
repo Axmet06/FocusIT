@@ -46,6 +46,13 @@ const DashboardLayout = ({ children }) => {
             <li className="active">
               <span>📊 ПАНЕЛЬ УПРАВЛЕНИЯ</span>
             </li>
+            {(userRole === 'MENTOR' || userRole === 'CURATOR') && (
+              <li>
+                <a href="http://localhost:8000/api/docs/" target="_blank" rel="noreferrer" style={{textDecoration:'none', color:'inherit', display:'flex', alignItems:'center'}}>
+                  <span>📖 API SWAGGER</span>
+                </a>
+              </li>
+            )}
           </ul>
         </nav>
 

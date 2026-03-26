@@ -15,6 +15,17 @@ const MentorDashboard = () => {
     const [tasks, setTasks]     = useState([]);
     const [loading, setLoading] = useState(true);
     const [activeTab, setActiveTab] = useState('courses');
+    
+    // Form States
+    const [showAddLesson, setShowAddLesson] = useState(false);
+    const [showAddTask, setShowAddTask] = useState(false);
+    
+    const [newLesson, setNewLesson] = useState({
+        course: '', title: '', description: '', video_url: '', duration_minutes: 30, order: 1
+    });
+    const [newTask, setNewTask] = useState({
+        course: '', title: '', description: '', deadline: ''
+    });
 
     useEffect(() => { fetchData(); }, []);
 
@@ -28,10 +39,38 @@ const MentorDashboard = () => {
             setCourses(crRes.data);
             setLessons(lsRes.data);
             setTasks(tsRes.data);
+            
+            // Set default course for forms if available
+            if (crRes.data.length > 0) {
+                setNewLesson(prev => ({ ...prev, course: crRes.data[0].id }));
+                setNewTask(prev => ({ ...prev, course: crRes.data[0].id }));
+            }
         } catch (err) {
             console.error('Mentor fetch error:', err);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleCreateLesson = async (e) => {
+        e.preventDefault();
+        try {
+            await axios.post(`${API_URL}/mentor/lessons/`, newLesson);
+            setShowAddLesson(false);
+            fetchData();
+        } catch (err) {
+            alert('Ошибка при создании урока');
+        }
+    };
+
+    const handleCreateTask = async (e) => {
+        e.preventDefault();
+        try {
+            await axios.post(`${API_URL}/mentor/tasks/`, newTask);
+            setShowAddTask(false);
+            fetchData();
+        } catch (err) {
+            alert('Ошибка при создании задания');
         }
     };
 
@@ -79,30 +118,39 @@ const MentorDashboard = () => {
                 </div>
             </div>
 
-            {/* Tabs */}
-            <div style={{display:'flex', gap:'12px', marginTop:'20px', marginBottom:'32px', flexWrap:'wrap'}}>
-                {TABS.map(tab => (
-                    <button
-                        key={tab.key}
-                        onClick={() => setActiveTab(tab.key)}
-                        style={{
-                            padding: '12px 28px',
-                            borderRadius: '12px',
-                            border: activeTab === tab.key ? '2px solid var(--neon-cyan)' : '1px solid var(--panel-border)',
-                            background: activeTab === tab.key ? 'rgba(0,240,255,0.1)' : 'var(--panel-bg)',
-                            color: activeTab === tab.key ? 'var(--neon-cyan)' : 'var(--text-dim)',
-                            fontFamily: 'var(--font-body)',
-                            fontWeight: 700,
-                            fontSize: '14px',
-                            cursor: 'pointer',
-                            transition: 'all 0.2s',
-                            boxShadow: activeTab === tab.key ? '0 0 15px var(--glow-cyan)' : 'none',
-                            letterSpacing: '0.5px',
-                        }}
-                    >
-                        {tab.label}
-                    </button>
-                ))}
+            {/* Tabs and Add Buttons */}
+            <div style={{display:'flex', justifyContent:'space-between', alignItems:'center', marginTop:'20px', marginBottom:'32px', flexWrap:'wrap', gap:'16px'}}>
+                <div style={{display:'flex', gap:'12px', flexWrap:'wrap'}}>
+                    {TABS.map(tab => (
+                        <button
+                            key={tab.key}
+                            onClick={() => setActiveTab(tab.key)}
+                            style={{
+                                padding: '12px 28px',
+                                borderRadius: '12px',
+                                border: activeTab === tab.key ? '2px solid var(--neon-cyan)' : '1px solid var(--panel-border)',
+                                background: activeTab === tab.key ? 'rgba(0,240,255,0.1)' : 'var(--panel-bg)',
+                                color: activeTab === tab.key ? 'var(--neon-cyan)' : 'var(--text-dim)',
+                                fontFamily: 'var(--font-body)',
+                                fontWeight: 700,
+                                fontSize: '14px',
+                                cursor: 'pointer',
+                                transition: 'all 0.2s',
+                                boxShadow: activeTab === tab.key ? '0 0 15px var(--glow-cyan)' : 'none',
+                                letterSpacing: '0.5px',
+                            }}
+                        >
+                            {tab.label}
+                        </button>
+                    ))}
+                </div>
+                
+                {activeTab === 'lessons' && (
+                    <button className="btn-submit" onClick={() => setShowAddLesson(true)} style={{padding:'10px 20px', fontSize:'13px'}}>+ ДОБАВИТЬ УРОК</button>
+                )}
+                {activeTab === 'tasks' && (
+                    <button className="btn-submit" onClick={() => setShowAddTask(true)} style={{padding:'10px 20px', fontSize:'13px'}}>+ ДОБАВИТЬ ЗАДАНИЕ</button>
+                )}
             </div>
 
             {/* Tab: Курсы */}
@@ -121,6 +169,7 @@ const MentorDashboard = () => {
                                     </div>
                                     <div className="hologram-icon">📚</div>
                                 </div>
+                                <div style={{marginTop:'12px', fontSize:'11px', color:'var(--text-dim)'}}>ID КУРСА: <span style={{color:'var(--neon-cyan)'}}>{c.id}</span></div>
                             </div>
                         ))}
                     </div>
@@ -141,7 +190,7 @@ const MentorDashboard = () => {
                                         <div>
                                             <h4 style={{margin:0, fontSize:'16px', color:'var(--body-color)'}}>{l.title}</h4>
                                             <p style={{margin:'4px 0 0', fontSize:'11px', color:'var(--neon-cyan)', textTransform:'uppercase'}}>{getCourseName(l.course)}</p>
-                                            <p style={{margin:'2px 0 0', fontSize:'11px', color:'var(--text-dim)'}}>{l.duration_minutes} мин</p>
+                                            <p style={{margin:'2px 0 0', fontSize:'11px', color:'var(--text-dim)'}}>{l.duration_minutes} мин · {l.video_url ? '🎥' : '❌'}</p>
                                         </div>
                                     </div>
                                     <button className="btn-white" style={{padding:'6px 12px', fontSize:'10px', color:'#ff3c3c', borderColor:'#ff3c3c'}} onClick={() => deleteLesson(l.id)}>
@@ -177,6 +226,74 @@ const MentorDashboard = () => {
                     </div>
                 )
             )}
+
+            {/* Modal: Add Lesson */}
+            {showAddLesson && (
+                <div style={{position:'fixed', top:0, left:0, width:'100vw', height:'100vh', background:'rgba(0,0,0,0.8)', zIndex:2000, display:'flex', alignItems:'center', justifyContent:'center', padding:'20px'}}>
+                    <div className="astra-card" style={{width:'100%', maxWidth:'500px'}}>
+                        <h3 style={{color:'var(--neon-cyan)', marginBottom:'20px'}}>НОВЫЙ УРОК</h3>
+                        <form onSubmit={handleCreateLesson} style={{display:'flex', flexDirection:'column', gap:'16px'}}>
+                            <div>
+                                <label style={{fontSize:'11px', color:'var(--text-dim)'}}>КУРС</label>
+                                <select 
+                                    className="input-premium" 
+                                    style={{marginTop:'8px', appearance:'auto'}}
+                                    value={newLesson.course} 
+                                    onChange={e => setNewLesson({...newLesson, course: e.target.value})}
+                                    required
+                                >
+                                    {courses.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
+                                </select>
+                            </div>
+                            <input type="text" placeholder="Название урока" className="input-premium" value={newLesson.title} onChange={e => setNewLesson({...newLesson, title: e.target.value})} required />
+                            <textarea placeholder="Описание" className="input-premium" style={{height:'80px', background:'var(--panel-bg)'}} value={newLesson.description} onChange={e => setNewLesson({...newLesson, description: e.target.value})} />
+                            <input type="url" placeholder="URL видео (YouTube)" className="input-premium" value={newLesson.video_url} onChange={e => setNewLesson({...newLesson, video_url: e.target.value})} />
+                            <div style={{display:'flex', gap:'12px'}}>
+                                <input type="number" placeholder="Длительность (мин)" className="input-premium" value={newLesson.duration_minutes} onChange={e => setNewLesson({...newLesson, duration_minutes: e.target.value})} />
+                                <input type="number" placeholder="Порядок" className="input-premium" value={newLesson.order} onChange={e => setNewLesson({...newLesson, order: e.target.value})} />
+                            </div>
+                            <div style={{display:'flex', gap:'12px', marginTop:'10px'}}>
+                                <button type="button" className="btn-white" onClick={() => setShowAddLesson(false)} style={{flex:1}}>ОТМЕНА</button>
+                                <button type="submit" className="btn-submit" style={{flex:2}}>СОЗДАТЬ</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Modal: Add Task */}
+            {showAddTask && (
+                <div style={{position:'fixed', top:0, left:0, width:'100vw', height:'100vh', background:'rgba(0,0,0,0.8)', zIndex:2000, display:'flex', alignItems:'center', justifyContent:'center', padding:'20px'}}>
+                    <div className="astra-card" style={{width:'100%', maxWidth:'500px'}}>
+                        <h3 style={{color:'var(--neon-cyan)', marginBottom:'20px'}}>НОВОЕ ЗАДАНИЕ</h3>
+                        <form onSubmit={handleCreateTask} style={{display:'flex', flexDirection:'column', gap:'16px'}}>
+                            <div>
+                                <label style={{fontSize:'11px', color:'var(--text-dim)'}}>КУРС</label>
+                                <select 
+                                    className="input-premium" 
+                                    style={{marginTop:'8px', appearance:'auto'}}
+                                    value={newTask.course} 
+                                    onChange={e => setNewTask({...newTask, course: e.target.value})}
+                                    required
+                                >
+                                    {courses.map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
+                                </select>
+                            </div>
+                            <input type="text" placeholder="Название задания" className="input-premium" value={newTask.title} onChange={e => setNewTask({...newTask, title: e.target.value})} required />
+                            <textarea placeholder="Описание / Инструкции" className="input-premium" style={{height:'100px', background:'var(--panel-bg)'}} value={newTask.description} onChange={e => setNewTask({...newTask, description: e.target.value})} />
+                            <div>
+                                <label style={{fontSize:'11px', color:'var(--text-dim)'}}>ДЕДЛАЙН</label>
+                                <input type="datetime-local" className="input-premium" style={{marginTop:'8px', color:'var(--body-color)'}} value={newTask.deadline} onChange={e => setNewTask({...newTask, deadline: e.target.value})} required />
+                            </div>
+                            <div style={{display:'flex', gap:'12px', marginTop:'10px'}}>
+                                <button type="button" className="btn-white" onClick={() => setShowAddTask(false)} style={{flex:1}}>ОТМЕНА</button>
+                                <button type="submit" className="btn-submit" style={{flex:2}}>СОЗДАТЬ</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+
         </DashboardLayout>
     );
 };
