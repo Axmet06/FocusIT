@@ -5,3 +5,5 @@ django-cors-headers
 djangorestframework-simplejwt
 psycopg2-binary
 drf-spectacular
+gunicorn
+whitenoise
