@@ -1,0 +1,206 @@
+.mentor-dashboard {
+  padding-bottom: 50px;
+}
+
+.mentor-header {
+  background: linear-gradient(135deg, white 0%, #f8fafc 100%);
+  padding: 40px 0;
+  border-bottom: 1px solid var(--border-color);
+  margin-bottom: 40px;
+  box-shadow: var(--shadow-sm);
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header-content h1 {
+  font-size: 32px;
+  background: linear-gradient(135deg, var(--text-main) 0%, var(--primary-color) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.subtitle {
+  color: var(--text-muted);
+  font-size: 16px;
+  margin-top: 8px;
+  font-weight: 500;
+}
+
+.stats-row {
+  display: flex;
+  gap: 20px;
+}
+
+.stat-box {
+  background: white;
+  padding: 20px 30px;
+  border-radius: 16px;
+  text-align: center;
+  color: var(--text-muted);
+  border: var(--glass-border);
+  box-shadow: var(--shadow-md);
+  transition: transform 0.3s ease;
+}
+
+.stat-box:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-lg);
+}
+
+.stat-box strong {
+  display: block;
+  font-family: var(--heading-font);
+  font-size: 36px;
+  color: var(--primary-color);
+  margin-bottom: 5px;
+  line-height: 1;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.course-tag {
+  display: inline-block;
+  background: #e0e7ff;
+  color: var(--primary-color);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-top: 5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.lessons-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 30px;
+}
+
+.lesson-card {
+  background: var(--card-bg);
+  border-radius: 20px;
+  border: var(--glass-border);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.lesson-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-lg);
+}
+
+.video-thumb {
+  height: 160px;
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--heading-font);
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: 2px;
+  position: relative;
+  overflow: hidden;
+}
+
+.video-thumb::after {
+  content: '▶';
+  font-size: 40px;
+  color: rgba(255,255,255,0.8);
+  position: absolute;
+  transition: 0.3s;
+}
+
+.lesson-card:hover .video-thumb::after {
+  transform: scale(1.2);
+  color: var(--primary-color);
+}
+
+.lesson-body {
+  padding: 24px;
+}
+
+.lesson-body h3 { font-size: 20px; margin-bottom: 8px;}
+
+.lesson-body .desc {
+  font-size: 15px;
+  color: var(--text-muted);
+  margin: 15px 0 20px;
+  line-height: 1.5;
+}
+
+.lesson-body .actions {
+  display: flex;
+  gap: 15px;
+  border-top: 1px solid var(--border-color);
+  padding-top: 20px;
+}
+
+.btn-outline.danger {
+  color: var(--danger-color);
+  border-color: var(--danger-bg);
+  background: var(--danger-bg);
+}
+
+.btn-outline.danger:hover {
+  background: var(--danger-color);
+  color: white;
+  border-color: var(--danger-color);
+  box-shadow: 0 4px 10px rgba(239, 68, 68, 0.4);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: white;
+  border-radius: 20px;
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border-color);
+}
+
+.data-table th, .data-table td {
+  padding: 20px 24px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.data-table th {
+  background: #f8fafc;
+  color: var(--text-muted);
+  font-family: var(--heading-font);
+  font-weight: 700;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.data-table tr:last-child td { border-bottom: none; }
+.data-table th:first-child { border-top-left-radius: 20px; }
+.data-table th:last-child { border-top-right-radius: 20px; }
+
+.data-table tbody tr {
+  transition: background 0.2s;
+}
+
+.data-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.data-table td span {
+  font-size: 14px;
+  color: var(--text-muted);
+  display: block;
+  margin-top: 5px;
+}
