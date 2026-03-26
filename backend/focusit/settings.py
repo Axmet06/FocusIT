@@ -25,7 +25,8 @@ SECRET_KEY = 'django-insecure-5*0c$f!ye83fw0t)w)s&ocyf0@j3_qf_htzx=nv+d^wz=oi%j*
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['focusit.onrender.com', '127.0.0.1', 'localhost']
+CSRF_TRUSTED_ORIGINS = ['https://focusit.onrender.com']
 
 
 # Application definition
